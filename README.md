@@ -100,7 +100,7 @@ Never prefix a secret with `NEXT_PUBLIC_`, and never commit `.env.local`.
 - Only the workspace owner can connect or disconnect Google Drive. Invitations are capped per person per day, and a pending invitation can't be sent twice.
 - Changing the password signs out every other session, and Security → Active sessions can sign out all other devices at any time.
 - Bookmark link previews only fetch public addresses on the default ports, and CSV exports neutralise spreadsheet formulas.
-- Responses carry a baseline Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, and cross-origin opener/resource policies.
+- Responses carry a baseline Content-Security-Policy, HSTS, `nosniff`, and cross-origin opener/resource policies. Framing is limited by CSP `frame-ancestors 'self' https://ops.tzm.web.id` (the owner's Watchbell console); every other site is blocked.
 - Sessions use Supabase SSR cookies; nothing sensitive is kept in `localStorage`.
 
 Found a vulnerability? Please open a private security advisory on GitHub instead of a public issue.

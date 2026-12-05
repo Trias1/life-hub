@@ -16,11 +16,19 @@ test("Nodemailer compiles invitations without contacting SMTP", async () => {
   assert.match(result.message.toString(), /Content-Type: text\/html/)
 })
 
-test("baseline headers block embedding, objects, and foreign form targets", () => {
+test("baseline headers block foreign embedding, objects, and foreign form targets", () => {
   const config = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8")
-  for (const directive of ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'"]) {
-    assert.ok(config.includes(directive))
+  const csp = config.match(/key: "Content-Security-Policy", value: "([^"]*)"/)?.[1]
+  assert.ok(csp, "next.config.ts sets a baseline Content-Security-Policy")
+  const directives = csp.split(";").map((d) => d.trim())
+  for (const directive of ["object-src 'none'", "base-uri 'self'", "form-action 'self'"]) {
+    assert.ok(directives.includes(directive), directive)
   }
+  // Only our own pages and the owner's Watchbell console may frame us; no other origin.
+  const frameAncestors = directives.filter((d) => d.startsWith("frame-ancestors"))
+  assert.deepEqual(frameAncestors, ["frame-ancestors 'self' https://ops.tzm.web.id"])
+  // X-Frame-Options can't allow one origin, and DENY would block the Watchbell console.
+  assert.doesNotMatch(config, /key:\s*"X-Frame-Options"/i)
   assert.ok(config.includes("Strict-Transport-Security"))
   assert.ok(config.includes('process.env.NODE_ENV === "production"'))
 })

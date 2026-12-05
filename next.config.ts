@@ -15,10 +15,11 @@ const nextConfig: NextConfig = {
       source: "/(.*)",
       headers: [
         // ponytail: baseline CSP; add per-request nonces before restricting Next.js inline scripts.
-        { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" },
+        // frame-ancestors: only our own pages and the owner's Watchbell console (its "Live" view).
+        // No X-Frame-Options: it can't allow a single origin, and DENY would block that console.
+        { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://ops.tzm.web.id; form-action 'self'" },
         ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
         { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "X-Frame-Options", value: "DENY" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
         // Isolate our window from cross-origin popups/openers and keep other sites from embedding our responses.

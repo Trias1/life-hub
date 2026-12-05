@@ -31,7 +31,8 @@ export function pageCsp({ nonce, supabaseUrl, dev = false }) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // Only our own pages and the owner's Watchbell console (its "Live" view) may frame us.
+    "frame-ancestors 'self' https://ops.tzm.web.id",
     ...(dev ? [] : ["upgrade-insecure-requests"]),
   ]
   return directives.join("; ")

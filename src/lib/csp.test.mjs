@@ -14,11 +14,20 @@ test("production pages only run our own nonce'd scripts", () => {
   assert.doesNotMatch(csp, /unsafe-eval/)
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/)
   assert.match(csp, /object-src 'none'/)
-  assert.match(csp, /frame-ancestors 'none'/)
   assert.match(csp, /base-uri 'self'/)
   assert.match(csp, /connect-src 'self' https:\/\/example\.supabase\.co wss:\/\/example\.supabase\.co https:\/\/challenges\.cloudflare\.com/)
   assert.match(csp, /frame-src 'self' https:\/\/challenges\.cloudflare\.com/)
   assert.match(csp, /upgrade-insecure-requests/)
+})
+
+test("only our own pages and the owner's Watchbell console may frame us", () => {
+  for (const dev of [false, true]) {
+    const csp = pageCsp({ nonce: "abc", supabaseUrl: "https://example.supabase.co", dev })
+    const directives = csp.split(";").map((d) => d.trim().split(/\s+/))
+    const frameAncestors = directives.filter(([name]) => name === "frame-ancestors")
+    assert.equal(frameAncestors.length, 1)
+    assert.deepEqual(frameAncestors[0].slice(1), ["'self'", "https://ops.tzm.web.id"])
+  }
 })
 
 test("development adds only what the dev server needs", () => {
